@@ -1,6 +1,6 @@
 # Stable Diffusion WebUI Forge, pinned. torch 2.3.1/cu121 still supports the GTX 1080 Ti (Pascal).
 FROM python:3.10-slim-bookworm
-RUN apt-get update && apt-get install -y --no-install-recommends git build-essential libgl1 libglib2.0-0 && rm -rf /var/lib/apt/lists/* \
+RUN apt-get update && apt-get install -y --no-install-recommends git build-essential cmake libgl1 libglib2.0-0 && rm -rf /var/lib/apt/lists/* \
  && useradd -m -u 1000 sd && mkdir /app /venv && chown sd:sd /app /venv \
  && echo 'setuptools<70' > /etc/pip-constraint.txt
 # The constraint is for old source packages needing pkg_resources, which newer setuptools dropped
@@ -15,5 +15,10 @@ RUN git init -q . && git remote add origin https://github.com/lllyasviel/stable-
  && PIP_CONSTRAINT=/home/sd/constraints.txt python launch.py --skip-torch-cuda-test --exit \
  && python -c "import numpy, skimage.exposure, cv2, transformers, gradio; assert numpy.__version__ == '1.26.2'"
 RUN pip install joblib bitsandbytes==0.45.3 "numpy==1.26.2"
+# FaceID support: the IP-Adapter module needs insightface, which ships as a source build.
+# Pin pydantic back afterwards: insightface drags in a pydantic that the pinned fastapi cannot use.
+RUN PIP_CONSTRAINT=/home/sd/constraints.txt pip install insightface==0.7.3 onnxruntime==1.19.2 \
+ && pip install pydantic==2.8.2 \
+ && python -c "import insightface, onnxruntime, pydantic; print('insightface', insightface.__version__, 'pydantic', pydantic.VERSION)"
 EXPOSE 7860
 CMD ["python", "launch.py", "--skip-prepare-environment", "--listen", "--port", "7860", "--api", "--data-dir", "/data", "--no-download-sd-model", "--disable-console-progressbars"]
