@@ -1,0 +1,13 @@
+# Only the setup is tracked. Everything else is private or created at run time.
+/*
+!/.gitignore
+!/.dockerignore
+!/.env.example
+!/Dockerfile
+!/docker-compose.yml
+!/README.md
+!/get-models.sh
+!/extensions/
+/extensions/*
+!/extensions/image-check/
+__pycache__/

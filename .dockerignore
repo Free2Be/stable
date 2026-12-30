@@ -1,0 +1,6 @@
+.git
+.env
+models
+outputs
+cache
+extensions

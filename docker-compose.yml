@@ -1,0 +1,16 @@
+# Stable Diffusion (Forge) on the GTX 1080 Ti. LAN only: there is no login, so never put it behind a public tunnel.
+name: stable-diffusion
+services:
+  forge:
+    build: .
+    image: stable-diffusion-forge:local
+    command: [python, launch.py, --skip-prepare-environment, --listen, --port, "7860", --api, --data-dir, /data, --no-download-sd-model, --disable-console-progressbars]
+    environment: { HOME: /data/cache/home, HF_HOME: /data/cache/hf, TZ: "${TZ:-Etc/UTC}" }
+    volumes: ["./:/data"]
+    ports: ["${BIND_IP:-127.0.0.1}:7860:7860"]
+    devices: ["nvidia.com/gpu=all"]
+    shm_size: 1gb
+    init: true
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
